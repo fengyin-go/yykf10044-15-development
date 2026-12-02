@@ -28,6 +28,33 @@
       </span>
     </p>
 
+    <section v-if="meta.key === 'canopy'" class="handover-sync" data-testid="canopy-handover-sync">
+      <header class="handover-sync-head">
+        <h3>修剪交班同步过来的冠幅测量待办</h3>
+        <button class="btn" type="button" data-testid="canopy-sync-refresh" @click="handoverTick++">刷新同步</button>
+      </header>
+      <p class="handover-sync-hint">
+        待办由已确认的成排修剪逐株回执自动生成，未修剪植株（如 P3）不会出现；实测结束后在
+        <RouterLink to="/handover">修剪交班</RouterLink> 回写所用轮次与班次。
+      </p>
+      <table v-if="handoverTodos.length" class="data-table compact">
+        <thead>
+          <tr><th>株号</th><th>修剪轮次</th><th>回执号</th><th>缺测方向</th><th>预计工时</th><th>用途</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="todo in handoverTodos" :key="todo.receiptId" :data-testid="`canopy-todo-${todo.plantId}`">
+            <td>{{ todo.plantId }}</td>
+            <td>第{{ todo.round }}轮</td>
+            <td>{{ todo.receiptId }}</td>
+            <td>{{ todo.missingAxes.map((axis) => (axis === 'EW' ? '东西' : '南北')).join('、') }}</td>
+            <td>{{ todo.durationMinutes }} 分钟</td>
+            <td>{{ todo.purpose === 'acceptance' ? '验收' : '移出留苗区' }}（{{ todo.locationNote }}）</td>
+          </tr>
+        </tbody>
+      </table>
+      <p v-else class="handover-sync-hint">当前没有修剪同步缺口，或尚未在「修剪交班」确认成排批次。</p>
+    </section>
+
     <form class="filter-bar" @submit.prevent="reload">
       <label v-for="field in filterFields" :key="field" class="filter-item">
         <span>{{ field }}</span>
@@ -103,6 +130,7 @@ import {
   moduleMeta,
   runAction as applyAction,
 } from '@/api/local-service'
+import { HandoverService, canopyTodos } from '@/domain/handover'
 import type { EntryRow } from '@/data/types'
 
 const props = defineProps<{ moduleKey: string }>()
@@ -115,6 +143,15 @@ const filterFields = meta.fields.slice(0, 3)
 const showCreate = ref(false)
 const creating = ref(false)
 const createValues = ref<Record<string, string>>({})
+
+// 修剪交班领域服务（事件存于独立 localStorage 键），冠幅模块只读它的待办。
+const handoverService = new HandoverService()
+const handoverTick = ref(0)
+const handoverTodos = computed(() => {
+  void handoverTick.value
+  if (meta.key !== 'canopy') return []
+  return canopyTodos(handoverService.getState())
+})
 const stats = computed(() => [
   { label: meta.metrics[0], value: total.value },
   { label: meta.metrics[1], value: rows.value.filter((row) => row.status === meta.statuses[1]).length },

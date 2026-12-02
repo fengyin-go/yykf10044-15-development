@@ -253,3 +253,10 @@ h2 {
 }
 .status-legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 10px; font-size: 12px; color: var(--muted); }
 .legend-item { background: #eef2f7; border-radius: 999px; padding: 2px 10px; }
+/* 修剪交班 → 冠幅测量待办同步面板 */
+.handover-sync { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+.handover-sync-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.handover-sync-head h3 { margin: 0; font-size: 15px; }
+.handover-sync-hint { font-size: 12px; color: var(--muted); margin: 8px 0; }
+.handover-sync-hint a { color: var(--brand); }
+.data-table.compact th, .data-table.compact td { padding: 7px 8px; font-size: 12px; }
